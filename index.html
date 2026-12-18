@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e60000">
+  <meta name="description" content="Preencha, confira e gere o pedido de avaliação de músicos e organistas para oficialização.">
+  <title>Pedido de Avaliação de Músicos e Organistas</title>
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./vendor/pdf-lib.js"></script>
+  <script defer src="./js/pdf.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <img class="logo" src="./assets/logo.png" alt="Cartas CCB" width="63" height="75">
+      <h1>Pedido de Avaliação de<br>Músicos e Organistas</h1>
+      <p class="subtitle">Congregação Cristã no Brasil</p>
+    </header>
+    <form id="form-avaliacao" autocomplete="off">
+      <fieldset class="type-field">
+        <legend>Selecione a opção abaixo:</legend>
+        <div class="type-options">
+          <label class="choice"><input type="radio" name="tipo" value="musico" required><span>Músico</span></label>
+          <label class="choice"><input type="radio" name="tipo" value="organista" required><span>Organista</span></label>
+        </div>
+      </fieldset>
+      <p id="organista-note" class="note" hidden>Modelo adaptado do PDF de músico fornecido. Confira com o Ministério antes de utilizar.</p>
+      <div class="fields">
+        <div class="field full">
+          <label for="nome">Digite o nome completo do candidato(a):</label>
+          <input id="nome" name="nome" type="text" maxlength="100" required autocapitalize="words" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="congregacao">Digite a comum congregação:</label>
+          <input id="congregacao" name="congregacao" type="text" maxlength="80" required autocapitalize="words">
+        </div>
+        <div class="field">
+          <label for="instrumento">Digite o instrumento e sua tonalidade:</label>
+          <input id="instrumento" name="instrumento" type="text" maxlength="70" required placeholder="Ex.: Clarinete em Si bemol">
+        </div>
+      </div>
+      <section class="form-section" aria-labelledby="ministerio-heading">
+        <h2 id="ministerio-heading">Ministério Local</h2>
+        <div class="fields">
+          <div class="field"><label for="anciao">Ancião:</label><input id="anciao" name="anciao" type="text" maxlength="75" required autocapitalize="words"></div>
+          <div class="field"><label for="cooperador">Cooperador Oficial:</label><input id="cooperador" name="cooperador" type="text" maxlength="75" required autocapitalize="words"></div>
+          <div class="field"><label for="regional">Encarregado Regional:</label><input id="regional" name="regional" type="text" maxlength="75" required autocapitalize="words"></div>
+          <div class="field"><label for="local">Encarregado Local:</label><input id="local" name="local" type="text" maxlength="75" required autocapitalize="words"></div>
+        </div>
+      </section>
+      <section class="form-section" aria-labelledby="resultado-heading">
+        <h2 id="resultado-heading">Resultado</h2>
+        <div class="fields">
+          <div class="field date-field"><label for="data">Data:</label><input id="data" name="data" type="date" required min="1900-01-01" max="2199-12-31"></div>
+          <div class="field"><label for="localidade">Localidade do teste:</label><input id="localidade" name="localidade" type="text" maxlength="90" required autocapitalize="words"></div>
+        </div>
+      </section>
+      <div class="save-state">
+        <span class="state-dot" aria-hidden="true"></span><span id="save-status" role="status">Os dados são salvos neste navegador.</span>
+        <span class="state-separator" aria-hidden="true">·</span><span id="offline-status">Verificando modo offline…</span>
+      </div>
+      <section class="preview-section" aria-labelledby="preview-heading">
+        <h2 id="preview-heading" class="preview-title">CONFIRA OS DADOS ABAIXO</h2>
+        <p class="preview-caption">Prévia de uma via. O PDF contém duas vias idênticas em uma folha A4 paisagem.</p>
+        <div class="paper">
+          <canvas id="pdf-preview" width="1263" height="1786" aria-label="Prévia do pedido preenchido" role="img"></canvas>
+        </div>
+        <p class="note preview-note">A data e o local do cabeçalho, assinaturas, avaliadores do resultado e aptidão ficam em branco para preenchimento manual.</p>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="generate" type="submit" class="button generate">Gerar PDF</button>
+          <button id="reset" type="button" class="button reset">Refazer</button>
+        </div>
+        <p class="privacy">Os dados não são enviados a nenhum servidor. Use Refazer após concluir, especialmente em dispositivos compartilhados.</p>
+      </section>
+    </form>
+    <footer>Pedido de Avaliação · Cartas CCB</footer>
+  </main>
+  <dialog id="reset-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">Refazer o formulário?</h2>
+    <p>Todos os dados preenchidos neste navegador serão apagados, inclusive a data. PDFs baixados não serão alterados.</p>
+    <div class="dialog-actions">
+      <button id="cancel-reset" type="button" class="button secondary">Cancelar</button>
+      <button id="confirm-reset" type="button" class="button reset">Apagar dados</button>
+    </div>
+  </dialog>
+</body>
+</html>
