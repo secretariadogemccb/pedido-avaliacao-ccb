@@ -10,9 +10,9 @@
 
 ## V2.0.0
 - Em uma tela de 320px ou 375px, o campo de data deve caber por completo, sem ultrapassar as bordas.
-- Digitar oito algarismos e conferir a máscara DD/MM/AAAA. Testar o botão Hoje, apagar e editar no meio da data; rejeitar 31/02/2026 e aceitar 29/02/2028.
+- Digitar oito algarismos e conferir a máscara DD/MM/AAAA. Apagar e editar no meio da data; rejeitar 31/02/2026 e aceitar 29/02/2028.
 - Em instalação anterior, conferir a recuperação de uma data ISO salva pela v1 e sua conversão para DD/MM/AAAA.
-- Alternar entre Uma carta e Folha A4 · 2 cartas; as duas vias devem ser idênticas.
+- Conferir a prévia de uma carta e as duas vias idênticas no PDF.
 - Após exportar em um celular, abrir o arquivo pelo link Abrir PDF e conferir que ele tem exatamente uma página A4 paisagem e duas cartas. Testar Baixar e Compartilhar (quando o navegador oferecer suporte).
 
 ## V3.0.0
@@ -30,3 +30,10 @@
 - Gerar os dois tipos com data do teste diferente da data do dia; verificar o cabeçalho Rio de Janeiro, dia de mês por extenso de ano.
 - Conferir que o PDF recém-gerado termina em -2-vias-v4.0.0.pdf, em vez de abrir um download antigo.
 - Após aparecer "Pronto para uso offline", desligar a rede e carregar/gerar novamente.
+
+## V5.0.0
+- Confirmar que a data do teste aparece sozinha e centralizada, sem botão Hoje.
+- Confirmar que não existem botões Uma carta ou Folha A4 na prévia.
+- Preencher o formulário, gerar o PDF e confirmar que a prévia permanece em uma única carta.
+- Abrir o PDF e confirmar uma folha A4 paisagem contendo duas cartas idênticas.
+- Atualizar com atualizar-v5.html e conferir rodapé v5.0.0 e os dados anteriores.

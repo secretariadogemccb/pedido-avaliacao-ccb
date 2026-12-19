@@ -1,5 +1,5 @@
 // Cache isolado pela versão e pelo endereço do repositório.
-const VERSION = '4.0.0';
+const VERSION = '5.0.0';
 const SCOPE = self.registration.scope;
 const CACHE = 'cartas-ccb-v' + VERSION + ':' + SCOPE;
 const INDEX = './index.html?v=' + VERSION;
@@ -9,7 +9,7 @@ const baseFiles = [
   './assets/previa-musico.png', './assets/previa-organista.png',
   './assets/modelo-musico.pdf', './assets/modelo-organista.pdf', './manifest.webmanifest'
 ];
-const FILES = ['./', './index.html', INDEX, './atualizar-v4.html', ...baseFiles.map(file=>file+'?v='+VERSION)];
+const FILES = ['./', './index.html', INDEX, './atualizar-v5.html', './atualizar-v4.html', ...baseFiles.map(file=>file+'?v='+VERSION)];
 const absolute = path => new URL(path,SCOPE).href;
 const known = new Set(FILES.map(absolute));
 

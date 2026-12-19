@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizar Cartas CCB para v5.0.0</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;padding:24px;background:#f7f7f7;font:16px/1.5 Arial,Helvetica,sans-serif;color:#222} main{max-width:480px;margin:8vh auto;background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px} h1{font-size:23px;margin:0 0 10px} p{margin:12px 0} button,a{font:inherit} button{display:block;width:100%;padding:13px;border:none;border-radius:999px;background:#e60000;color:#fff;font-weight:bold;cursor:pointer;margin:20px 0} button:disabled{opacity:.65;cursor:wait} a{color:#333} #status{min-height:44px;font-size:14px}
+</style>
+</head>
+<body><main>
+<h1>Atualizar para a versão 5.0.0</h1>
+<p>Se o aplicativo ainda mostrar o botão Hoje ou as opções de duas cartas na prévia, atualize os arquivos. Seus dados preenchidos serão preservados.</p>
+<p>Conecte-se à internet e confirme a atualização. Não é necessário desinstalar o aplicativo.</p>
+<button type="button" id="update">Atualizar agora</button>
+<p id="status" role="status" aria-live="polite"></p>
+<a href="./index.html?v=5.0.0">Voltar ao formulário</a>
+</main>
+<script>
+'use strict';
+const target = new URL('./index.html?v=5.0.0',location.href);
+const scope = new URL('./',location.href).href;
+const button = document.getElementById('update');
+const status = document.getElementById('status');
+button.addEventListener('click',async()=>{
+  button.disabled = true;
+  status.textContent = 'Verificando se a publicação da versão 5.0.0 terminou...';
+  try {
+    const probe = new URL(target);
+    probe.searchParams.set('atualizar',Date.now().toString());
+    const response = await fetch(probe.href,{cache:'no-store'});
+    if (!response.ok || !(await response.text()).includes('name="app-version" content="5.0.0"')) throw new Error('A hospedagem ainda não disponibilizou a versão 5.0.0. Publique todos os arquivos e tente novamente.');
+    // Não apaga localStorage e não toca em outros registros ou caches do mesmo domínio.
+    if ('serviceWorker' in navigator) {
+      for (const registration of await navigator.serviceWorker.getRegistrations()) {
+        if (registration.scope === scope) await registration.unregister();
+      }
+    }
+    if ('caches' in window) {
+      for (const name of await caches.keys()) {
+        if (!name.startsWith('cartas-ccb-v')) continue;
+        if (name.endsWith(':'+scope)) {
+          await caches.delete(name);
+        } else if (/^cartas-ccb-v\d+\.\d+\.\d+$/.test(name)) {
+          const legacy = await caches.open(name);
+          for (const request of await legacy.keys()) {
+            if (request.url.startsWith(scope)) await legacy.delete(request);
+          }
+          if (!(await legacy.keys()).length) await caches.delete(name);
+        }
+      }
+    }
+    status.textContent = 'Atualização concluída. Reabrindo o formulário...';
+    target.searchParams.set('atualizado',Date.now().toString());
+    location.replace(target.href);
+  } catch (error) {
+    status.textContent = error.message || 'Não foi possível atualizar. Verifique a conexão e tente novamente.';
+    button.disabled = false;
+  }
+});
+</script></body></html>

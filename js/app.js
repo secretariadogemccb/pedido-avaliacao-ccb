@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSION = '4.0.0';
+  const VERSION = '5.0.0';
   const STORAGE = 'cartas-ccb:pedido-avaliacao:v1';
   const form = document.getElementById('form-avaliacao');
   const canvas = document.getElementById('pdf-preview');
@@ -15,9 +15,7 @@
   const download = document.getElementById('download-pdf');
   const open = document.getElementById('open-pdf');
   const share = document.getElementById('share-pdf');
-  const viewOne = document.getElementById('view-one');
-  const viewTwo = document.getElementById('view-two');
-  let view = 'one', currentURL = null, currentFile = null, generatedAt = null;
+  let currentURL = null, currentFile = null, generatedAt = null;
   const dot = document.querySelector('.state-dot');
   const fields = ['tipo','nome','congregacao','instrumento','anciao','cooperador','regional','local','data','localidade'];
   let readyOffline = false, pendingFrame = null, generating = false;
@@ -63,9 +61,8 @@
     pendingFrame = requestAnimationFrame(() => {
       pendingFrame = null;
       const current = data();
-      const currentView = view;
       organistaNote.hidden = current.tipo !== 'organista';
-      previewRun = previewRun.catch(() => {}).then(() => AvaliacaoPDF.preview(canvas, current, currentView, generatedAt ?? new Date())).catch(err => { showError(err.message); });
+      previewRun = previewRun.catch(() => {}).then(() => AvaliacaoPDF.preview(canvas, current, generatedAt ?? new Date())).catch(err => { showError(err.message); });
     });
   }
   function clearPDF() {
@@ -106,17 +103,6 @@
   dateInput.addEventListener('blur', () => {
     dateInput.setCustomValidity(dateInput.value && !AvaliacaoDate.parse(dateInput.value) ? 'Informe uma data válida no formato DD/MM/AAAA.' : '');
   });
-  document.getElementById('today').addEventListener('click', () => {
-    dateInput.value = todayLocal(); dateInput.setCustomValidity(''); onChange();
-  });
-  function setView(next) {
-    view = next;
-    viewOne.setAttribute('aria-pressed', String(view === 'one'));
-    viewTwo.setAttribute('aria-pressed', String(view === 'two'));
-    refresh();
-  }
-  viewOne.addEventListener('click', () => setView('one'));
-  viewTwo.addEventListener('click', () => setView('two'));
   share.addEventListener('click', async () => {
     if (!currentFile || !navigator.share) return;
     try { await navigator.share({files:[currentFile],title:'Pedido de avaliação - 2 vias'}); }
@@ -180,7 +166,8 @@
       } catch (_) { share.hidden = true; }
       generatedAt = issuedAt;
       pdfResult.hidden = false;
-      setView('two');
+      // A prévia permanece em uma única carta após a geração das duas vias.
+      refresh();
       // Link de download persistente, com alternativa para iOS e Android.
       download.click();
     } catch (err) {
@@ -200,7 +187,6 @@
     setData({});
     showError('');
     clearPDF();
-    setView('one');
     save(); // Persiste o formulário vazio, inclusive após recarregar.
     refresh();
     form.querySelector('input[name="tipo"]').focus();

@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v5.0.0
+
+- Removido o botão Hoje; o campo da data do teste permanece editável, com máscara DD/MM/AAAA e centralizado.
+- Prévia fixa de uma única carta em qualquer tamanho de tela, sem seleção de visualização.
+- Após Gerar PDF, a prévia continua em uma carta; a exportação permanece com uma página A4 paisagem e duas cartas idênticas.
+- Cache e página de atualização versionados para v5.0.0.
+- Mantidas as correções da V4, logomarca, data de emissão automática e dados locais.
+
 ## v4.0.0 — 18/12/2026
 
 - Preenchimento preto confirmado nas duas vias, tanto na prévia como no PDF.

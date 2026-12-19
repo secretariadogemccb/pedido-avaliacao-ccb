@@ -1,7 +1,7 @@
 /* Integração local com os modelos PDF. Não há envio de dados para servidor. */
 (function () {
   'use strict';
-  const VERSION = '4.0.0';
+  const VERSION = '5.0.0';
   const ASSET_VERSION = '?v=' + VERSION;
   const W = 841.8900146484375, H = 595.2760009765625, HALF = W / 2;
   const INK = '#000000';
@@ -75,28 +75,24 @@
     return [type, load];
   }));
 
-  async function preview(canvas, data, view = "one", issuedAt = new Date()) {
+  // Prévia sempre em uma única carta, independentemente da exportação.
+  async function preview(canvas, data, issuedAt = new Date()) {
     const type = TYPES[data.tipo] ? data.tipo : 'musico';
     const [background, font] = await Promise.all([images[type], fontPromise]);
     const context = canvas.getContext('2d');
-    const copies = view === 'two' ? 2 : 1;
-    canvas.width = 1263 * copies;
+    canvas.width = 1263;
     canvas.height = 1786;
-    canvas.setAttribute?.('aria-label', copies === 2 ? 'Prévia de uma folha A4 com duas cartas preenchidas' : 'Prévia de uma carta preenchida');
+    canvas.setAttribute?.('aria-label', 'Prévia de uma carta preenchida');
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(background, 0, 0, canvas.width, canvas.height);
+    context.setTransform(canvas.width / HALF, 0, 0, canvas.height / H, 0, 0);
+    context.fillStyle = INK;
+    context.textBaseline = 'alphabetic';
     const result = layout(data, font, false, issuedAt);
-    const letterWidth = canvas.width / copies;
-    for (let copy = 0; copy < copies; copy++) {
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.drawImage(background, copy * letterWidth, 0, letterWidth, canvas.height);
-      context.setTransform(letterWidth / HALF, 0, 0, canvas.height / H, copy * letterWidth, 0);
-      context.fillStyle = INK;
-      context.textBaseline = 'alphabetic';
-      for (const entry of result.entries) {
-        context.font = entry.size + 'px Arial, Helvetica, sans-serif';
-        context.fillText(entry.text, entry.x, entry.y, entry.width);
-      }
+    for (const entry of result.entries) {
+      context.font = entry.size + 'px Arial, Helvetica, sans-serif';
+      context.fillText(entry.text, entry.x, entry.y, entry.width);
     }
     return result.issues;
   }

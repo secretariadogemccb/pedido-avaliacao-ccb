@@ -3,7 +3,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = path.resolve(__dirname,'..');
 const scope = 'https://example.test/repositorio/';
 const otherScope = 'https://example.test/outro/';
-const version = '4.0.0';
+const version = '5.0.0';
 const events = Object.create(null), stores = new Map();
 let network = true, claimed = false, skipped = false;
 const absolute = key => new URL(typeof key==='string'?key:key.url,scope).href;
@@ -31,14 +31,14 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,
   const legacy = await caches.open('cartas-ccb-v3.0.0');
   await legacy.put(scope+'index.html',new Response('HTML antigo'));
   await legacy.put(otherScope+'index.html',new Response('outro repositório'));
-  await (await caches.open('cartas-ccb-v2.0.0:'+scope)).put(scope+'index.html',new Response('HTML antigo'));
+  await (await caches.open('cartas-ccb-v4.0.0:'+scope)).put(scope+'index.html',new Response('HTML antigo'));
   await (await caches.open('cartas-ccb-v2.0.0:'+otherScope)).put(otherScope+'index.html',new Response('outro app'));
   events.install({waitUntil:p=>pending=p});await pending;
   events.activate({waitUntil:p=>pending=p});await pending;
   assert.ok(skipped && claimed);
   assert.equal(await legacy.match(scope+'index.html'),undefined);
   assert.ok(await legacy.match(otherScope+'index.html'));
-  assert.ok(!stores.has('cartas-ccb-v2.0.0:'+scope));
+  assert.ok(!stores.has('cartas-ccb-v4.0.0:'+scope));
   assert.ok(stores.has('cartas-ccb-v2.0.0:'+otherScope));
   network=false;
   const get = async (relative,mode='cors')=>{
@@ -48,10 +48,11 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,
     const res=await pending;assert.equal(res.ok,true);return res;
   };
   for(const resource of ['js/app.js','js/date.js','js/pdf.js','css/style.css','vendor/pdf-lib.js','assets/modelo-musico.pdf','assets/modelo-organista.pdf','assets/previa-organista.png','assets/previa-musico.png','assets/logo.png','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest']) await get(resource+'?v='+version);
-  for(const index of ['', 'index.html?v='+version, 'index.html?v='+version+'&atualizado=123']) assert.ok((await (await get(index,'navigate')).text()).includes('name="app-version" content="4.0.0"'));
+  for(const index of ['', 'index.html?v='+version, 'index.html?v='+version+'&atualizado=123']) assert.ok((await (await get(index,'navigate')).text()).includes('name="app-version" content="5.0.0"'));
+  assert.ok(await get('atualizar-v5.html'));
   assert.ok(await get('atualizar-v4.html'));
   pending=undefined;
   events.fetch({request:{url:scope+'foo',method:'GET',mode:'cors'},respondWith:p=>pending=p});
   assert.equal(pending,undefined);
-  console.log('OK: cache v4 versionado, remoção controlada do legado, navegação e recursos offline.');
+  console.log('OK: cache v5 versionado, remoção controlada do legado, navegação e recursos offline.');
 })().catch(e=>{console.error(e);process.exit(1)});

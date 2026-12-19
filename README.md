@@ -1,4 +1,4 @@
-# Pedido de Avaliação de Músicos e Organistas — v4.0.0
+# Pedido de Avaliação de Músicos e Organistas — v5.0.0
 
 Aplicação web estática para preencher pedidos de avaliação para oficialização. Feita em HTML, CSS e JavaScript, sem servidor, banco de dados, npm, Maven ou dependências de rede.
 
@@ -20,9 +20,9 @@ As rotas são relativas, de modo que o projeto pode ser hospedado em um subdiret
 ## Recursos
 - Seleção exclusiva de Músico ou Organista, destacada em vermelho.
 - Nome, congregação, instrumento e tonalidade, ministério local, data e localidade do teste.
-- Data inicial sugerida: hoje no fuso do dispositivo. Campo DD/MM/AAAA com máscara, teclado numérico no celular, validação de dias e anos bissextos e atalho Hoje.
-- Encarregados regional e local em campos separados. Informe pelo menos um; se ambos forem preenchidos, o regional aparece na linha superior e o local na inferior, somente com os nomes. A V4 também remove prefixos eventualmente digitados ou salvos por versões antigas.
-- Prévia automática de uma carta, com opção de visualizar a folha completa. Exportação vetorial em uma única página A4 paisagem (29,7 × 21 cm), incorporando a mesma carta preenchida duas vezes, sem recorte do conteúdo nem redução de tamanho.
+- Data inicial sugerida: hoje no fuso do dispositivo. Campo DD/MM/AAAA com máscara, teclado numérico no celular, validação de dias e anos bissextos ; campo único centralizado, sem botão Hoje.
+- Encarregados regional e local em campos separados. Informe pelo menos um; se ambos forem preenchidos, o regional aparece na linha superior e o local na inferior, somente com os nomes. O sistema também remove prefixos eventualmente digitados ou salvos por versões antigas.
+- Prévia automática de uma única carta em celulares e computadores, antes e depois de gerar o PDF. Exportação vetorial em uma única página A4 paisagem (29,7 × 21 cm), incorporando a mesma carta preenchida duas vezes, sem recorte do conteúdo nem redução de tamanho.
 - O PDF baixado ou aberto pelo celular contém as mesmas duas vias. Após a geração, aparecem as opções Baixar, Abrir e, quando suportada, Compartilhar.
 - Validação dos campos obrigatórios, redução automática da fonte quando necessário e verificação de textos longos.
 - **Refazer** pede confirmação e apaga os campos inclusive seleção e data; o formulário vazio é mantido ao recarregar.
@@ -50,27 +50,27 @@ assets/                    Modelos, prévias e logotipo
 vendor/pdf-lib.js           Biblioteca PDF local (MIT)
 vendor/licenses/           Licenças das bibliotecas incorporadas
 manifest.webmanifest       Metadados da PWA
-atualizar-v4.html           Recuperação e atualização do cache antigo
+atualizar-v5.html           Recuperação e atualização do cache antigo
 sw.js                      Cache offline
 tests/                     Roteiro de validação
 ```
 
 Não existe back-end remoto: o equivalente ao back-end (armazenamento, validação e geração PDF) executa diretamente no JavaScript do navegador, porque GitHub Pages é uma hospedagem de páginas estáticas. Nenhuma informação pessoal deve ser colocada em arquivos do repositório.
 
-## Atualização da V1, V2 ou V3 para V4
+## Atualização da V1, V2, V3 ou V4 para V5
 
 1. Extraia o ZIP e copie **o conteúdo da pasta `pedido-avaliacao-ccb`** para a raiz do repositório existente. Substitua os arquivos antigos, inclusive `index.html`, `sw.js`, `manifest.webmanifest` e tudo em `js/` e `assets/`.
 2. Aguarde até o GitHub Pages concluir a publicação.
-3. Com internet, abra o endereço do site acrescentando `atualizar-v4.html` no final. Por exemplo: `https://SEU-USUARIO.github.io/SEU-REPOSITORIO/atualizar-v4.html`.
-4. Clique em **Atualizar agora**. O sistema verifica se a hospedagem já publicou a V4, desregistra o cache antigo deste repositório e reabre a página atual, sem apagar os dados do formulário em localStorage.
-5. Confira o rodapé **v4.0.0**. Ao gerar um novo PDF, o nome do arquivo termina em `-2-vias-v4.0.0.pdf`. Não reutilize um PDF baixado anteriormente. Se necessário, feche outras abas do aplicativo e reabra.
+3. Com internet, abra o endereço do site acrescentando `atualizar-v5.html` no final. Por exemplo: `https://SEU-USUARIO.github.io/SEU-REPOSITORIO/atualizar-v5.html`.
+4. Clique em **Atualizar agora**. O sistema verifica se a hospedagem já publicou a V5, desregistra o cache antigo deste repositório e reabre a página atual, sem apagar os dados do formulário em localStorage.
+5. Confira o rodapé **v5.0.0**. Ao gerar um novo PDF, o nome do arquivo termina em `-2-vias-v5.0.0.pdf`. Não reutilize um PDF baixado anteriormente. Se necessário, feche outras abas do aplicativo e reabra.
 
-A V4 inclui URLs de recursos versionadas, cache separado por repositório, verificação do HTML antes da ativação do cache e uma página de recuperação para instalações que ainda exibem a versão antiga. A data de emissão é calculada no instante da geração e o texto vem em preto, inclusive quando os dados antigos dos encarregados contêm os prefixos "Regional:" ou "Local:".
+A V5 mantém URLs de recursos versionadas, cache separado por repositório, verificação do HTML antes da ativação do cache e uma página de recuperação para instalações que ainda exibem a versão antiga. A data de emissão é calculada no instante da geração e o texto vem em preto, inclusive quando os dados antigos dos encarregados contêm os prefixos "Regional:" ou "Local:".
 
 
 
 ## Testes
-Os testes automatizados da data, do PDF e da estratégia de cache podem ser executados com Node.js 18 ou posterior: `node tests/date-smoke.cjs`, `node tests/pdf-smoke.cjs` e `node tests/offline-smoke.cjs`. O teste do PDF confere o tamanho da página e verifica que as duas cartas são desenhadas a partir do mesmo objeto vetorial. Não é necessário instalar Node.js para usar o sistema. O teste de cache é uma simulação, e o roteiro manual complementa a verificação em um navegador real.
+Os testes automatizados da data, do PDF, do formulário e da estratégia de cache podem ser executados com Node.js 18 ou posterior: `node tests/date-smoke.cjs`, `node tests/pdf-smoke.cjs`, `node tests/app-smoke.cjs` e `node tests/offline-smoke.cjs`. O teste do PDF confere o tamanho da página e verifica que as duas cartas são desenhadas a partir do mesmo objeto vetorial. Não é necessário instalar Node.js para usar o sistema. Os testes do formulário e de cache são simulações, e o roteiro manual complementa a verificação em um navegador real.
 
 ## Impressão
 Abra o PDF e configure papel A4, orientação paisagem, tamanho real (100%) e apenas uma cópia. As duas cartas já estão na mesma folha. Não selecione a opção de imprimir várias páginas por folha.
