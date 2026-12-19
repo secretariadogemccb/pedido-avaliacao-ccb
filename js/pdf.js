@@ -1,6 +1,8 @@
 /* Integração local com os modelos PDF. Não há envio de dados para servidor. */
 (function () {
   'use strict';
+  const VERSION = '4.0.0';
+  const ASSET_VERSION = '?v=' + VERSION;
   const W = 841.8900146484375, H = 595.2760009765625, HALF = W / 2;
   const INK = '#000000';
   const PDF_INK = PDFLib.rgb(0,0,0);
@@ -8,6 +10,8 @@
   const FONT = PDFLib.StandardFonts.Helvetica;
   const labels = { nome: 'nome completo', congregacao: 'comum congregação', instrumento: 'instrumento e tonalidade', anciao: 'ancião', cooperador: 'cooperador oficial', regional: 'encarregado regional', local: 'encarregado local', data: 'data', localidade: 'localidade do teste' };
   const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ').normalize('NFC').replace(/♭/g, 'b').replace(/♯/g, '#');
+  // Protege também os dados recuperados de versões antigas ou digitados com o prefixo.
+  const cleanManager = value => clean(value).replace(/^(?:(?:encarregad[oa]\s+)?(?:regional|local)\s*[:：]\s*)+/i, '').trim();
   const dateBR = value => AvaliacaoDate.parse(value)?.br ?? '';
   const fontPromise = PDFLib.PDFDocument.create().then(doc => doc.embedFont(FONT));
 
@@ -34,7 +38,7 @@
   function layout(data, font, strict, issuedAt = new Date()) {
     const entries = [];
     const issues = [];
-    const values = {...data, ...AvaliacaoDate.issuance(issuedAt)};
+    const values = {...data, regional:cleanManager(data.regional), local:cleanManager(data.local), ...AvaliacaoDate.issuance(issuedAt)};
     const both = Boolean(clean(values.regional) && clean(values.local));
     for (const spec of specs) {
       const value = spec.key === 'data' ? dateBR(values.data) : clean(values[spec.key]);
@@ -67,7 +71,7 @@
   const images = Object.fromEntries(Object.keys(TYPES).map(type => {
     const im = new Image();
     const load = new Promise((resolve, reject) => { im.onload = () => resolve(im); im.onerror = () => reject(new Error('Não foi possível carregar a prévia.')); });
-    im.src = './assets/previa-' + type + '.png';
+    im.src = './assets/previa-' + type + '.png' + ASSET_VERSION;
     return [type, load];
   }));
 
@@ -102,9 +106,9 @@
     for (const key of Object.keys(labels).filter(key => key !== 'regional' && key !== 'local')) {
       if (!clean(data[key])) throw new Error('Preencha o campo ' + labels[key] + '.');
     }
-    if (!clean(data.regional) && !clean(data.local)) throw new Error('Informe pelo menos um encarregado, regional ou local.');
+    if (!cleanManager(data.regional) && !cleanManager(data.local)) throw new Error('Informe pelo menos um encarregado, regional ou local.');
     if (!dateBR(data.data)) throw new Error('Informe uma data válida.');
-    const res = await fetch('./assets/modelo-' + data.tipo + '.pdf');
+    const res = await fetch('./assets/modelo-' + data.tipo + '.pdf' + ASSET_VERSION);
     if (!res.ok) throw new Error('Não foi possível carregar o modelo PDF. Abra o sistema conectado uma primeira vez.');
     // Preenche apenas a primeira carta, preservando o conteúdo vetorial original.
     // Incorpora a MESMA carta preenchida duas vezes em uma única folha A4.
@@ -128,13 +132,14 @@
     page.drawPage(letter, {x:half,y:0,width:half,height});
     doc.setTitle('Pedido de Avaliação de ' + TYPES[data.tipo] + ' - Oficialização');
     doc.setSubject(data.tipo === 'organista' ? 'Modelo adaptado para organista' : 'Pedido de avaliação - duas vias');
-    doc.setCreator('Pedido de Avaliação de Músicos e Organistas');
+    doc.setCreator('Pedido de Avaliação de Músicos e Organistas v' + VERSION);
+    doc.setCreationDate(issuedAt);
     return doc.save();
   }
 
   function filename(data) {
     const name = clean(data.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'candidato';
-    return 'Pedido-Avaliacao-' + data.tipo + '-' + name + '-2-vias.pdf';
+    return 'Pedido-Avaliacao-' + data.tipo + '-' + name + '-2-vias-v' + VERSION + '.pdf';
   }
-  window.AvaliacaoPDF = { preview, create, filename };
+  window.AvaliacaoPDF = { VERSION, preview, create, filename, cleanManager };
 })();

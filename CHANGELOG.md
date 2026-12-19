@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v4.0.0 — 18/12/2026
+
+- Preenchimento preto confirmado nas duas vias, tanto na prévia como no PDF.
+- Limpeza de prefixos dos encarregados, inclusive valores digitados ou recuperados de versões antigas.
+- Emissão automática com Rio de Janeiro, dia, mês por extenso e ano da geração; mantém a data do teste independente.
+- URLs versionadas, novo cache isolado por repositório e validação da versão publicada.
+- Página `atualizar-v4.html` para resolver instalações com arquivos anteriores, preservando os dados.
+- Identificação de v4.0.0 no rodapé, nome do PDF e metadados do PDF.
+- Testes reforçados para os dois modelos, cache antigo e uso offline.
+
 ## v3.0.0 — 18/12/2026
 
 - Nova logo CCB transparente, ampliada para 2272 × 1152 pixels, no site, ícones e cabeçalho das cartas.

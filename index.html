@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-version" content="4.0.0">
   <meta name="theme-color" content="#e60000">
   <meta name="description" content="Preencha, confira e gere o pedido de avaliação de músicos e organistas para oficialização.">
   <title>Pedido de Avaliação de Músicos e Organistas</title>
-  <link rel="icon" type="image/png" href="./assets/icon-192.png">
-  <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./css/style.css">
-  <script defer src="./vendor/pdf-lib.js"></script>
-  <script defer src="./js/date.js"></script>
-  <script defer src="./js/pdf.js"></script>
-  <script defer src="./js/app.js"></script>
+  <link rel="icon" type="image/png" href="./assets/icon-192.png?v=4.0.0">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png?v=4.0.0">
+  <link rel="manifest" href="./manifest.webmanifest?v=4.0.0">
+  <link rel="stylesheet" href="./css/style.css?v=4.0.0">
+  <script defer src="./vendor/pdf-lib.js?v=4.0.0"></script>
+  <script defer src="./js/date.js?v=4.0.0"></script>
+  <script defer src="./js/pdf.js?v=4.0.0"></script>
+  <script defer src="./js/app.js?v=4.0.0"></script>
 </head>
 <body>
   <main class="page">
     <header class="header">
-      <img class="logo" src="./assets/logo.png" alt="Congregação Cristã no Brasil" width="568" height="288">
+      <img class="logo" src="./assets/logo.png?v=4.0.0" alt="Congregação Cristã no Brasil" width="568" height="288">
       <h1>Pedido de Avaliação de<br>Músicos e Organistas</h1>
       <p class="subtitle">Congregação Cristã no Brasil</p>
     </header>
@@ -83,7 +84,7 @@
         <div class="paper">
           <canvas id="pdf-preview" width="1263" height="1786" aria-label="Prévia do pedido preenchido" role="img"></canvas>
         </div>
-        <p class="note preview-note">O cabeçalho é preenchido automaticamente com Rio de Janeiro e a data de emissão. Assinaturas, avaliadores do resultado e aptidão ficam em branco.</p>
+        <p class="note preview-note">O cabeçalho é preenchido automaticamente com Rio de Janeiro e a data do dia da geração do PDF, com o mês por extenso. Assinaturas, avaliadores do resultado e aptidão ficam em branco.</p>
         <p id="form-error" class="error" role="alert" hidden></p>
         <div class="actions">
           <button id="generate" type="submit" class="button generate">Gerar PDF</button>
@@ -101,7 +102,9 @@
         <p class="privacy">Os dados não são enviados a nenhum servidor. Use Refazer após concluir, especialmente em dispositivos compartilhados.</p>
       </section>
     </form>
-    <footer>Pedido de Avaliação · Cartas CCB · v3.0.0</footer>
+    <footer>Pedido de Avaliação · Cartas CCB · <strong>v4.0.0</strong><br>
+      <a href="./atualizar-v4.html">Atualizar aplicativo</a>
+    </footer>
   </main>
   <dialog id="reset-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">Refazer o formulário?</h2>

@@ -21,3 +21,12 @@
 - Confirmar que a emissão automática usa Rio de Janeiro e a data civil atual do Rio de Janeiro, com mês por extenso, independentemente da data do teste.
 - Conferir a cor preta na prévia e no PDF.
 - Recarregar no modo offline após a primeira visita e gerar novamente; preservar os dados da versão anterior.
+
+
+## V4.0.0
+- Publicar sobre a versão anterior, abrir atualizar-v4.html e clicar em Atualizar agora.
+- Confirmar o rodapé v4.0.0 e os dados salvos anteriores.
+- Digitar "Regional: Pedro dos Santos" e "Local: Marcos Pereira"; conferir apenas os nomes no PDF, ambos em preto.
+- Gerar os dois tipos com data do teste diferente da data do dia; verificar o cabeçalho Rio de Janeiro, dia de mês por extenso de ano.
+- Conferir que o PDF recém-gerado termina em -2-vias-v4.0.0.pdf, em vez de abrir um download antigo.
+- Após aparecer "Pronto para uso offline", desligar a rede e carregar/gerar novamente.

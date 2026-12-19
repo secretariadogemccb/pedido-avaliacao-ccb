@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const VERSION = '4.0.0';
   const STORAGE = 'cartas-ccb:pedido-avaliacao:v1';
   const form = document.getElementById('form-avaliacao');
   const canvas = document.getElementById('pdf-preview');
@@ -33,6 +34,7 @@
         element.setCustomValidity('');
       } else {
         element.value = typeof values[key] === 'string' ? values[key] : '';
+        if (key === 'regional' || key === 'local') element.value = AvaliacaoPDF.cleanManager(element.value);
       }
     }
   };
@@ -141,7 +143,7 @@
         return;
       }
     }
-    if (!values.regional.trim() && !values.local.trim()) {
+    if (!AvaliacaoPDF.cleanManager(values.regional) && !AvaliacaoPDF.cleanManager(values.local)) {
       const regionalInput = form.elements.namedItem('regional');
       regionalInput.setCustomValidity('Informe pelo menos um encarregado, regional ou local.');
       regionalInput.reportValidity();
@@ -205,16 +207,36 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
+  // Recusa uma combinação de arquivos de versões diferentes (cache antigo).
+  if (AvaliacaoPDF.VERSION !== VERSION) {
+    generate.disabled = true;
+    showError('Arquivos de versões diferentes. Abra a página de atualização no rodapé.');
+    return;
+  }
   restore();
   save();
   refresh();
   offlineLabel();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !generatedAt) refresh(); });
+  let lastDay = JSON.stringify(AvaliacaoDate.issuance(new Date()));
+  setInterval(() => {
+    const today = JSON.stringify(AvaliacaoDate.issuance(new Date()));
+    if (today !== lastDay) { lastDay = today; if (!generatedAt) refresh(); }
+  }, 30000);
   window.addEventListener('online', offlineLabel);
   window.addEventListener('offline', offlineLabel);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname))) {
-    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(() => navigator.serviceWorker.ready).then(() => {
-      readyOffline = true;offlineLabel();
-    }).catch(() => {offlineStatus.textContent='Offline indisponível neste navegador';});
+    function verifyController() {
+      const controller = navigator.serviceWorker.controller;
+      readyOffline = Boolean(controller && new URL(controller.scriptURL).searchParams.get('v') === VERSION);
+      offlineLabel();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', verifyController);
+    navigator.serviceWorker.register('./sw.js?v=' + VERSION, {updateViaCache:'none'}).then(registration => {
+      verifyController();
+      if (navigator.onLine) registration.update().catch(()=>{});
+      return navigator.serviceWorker.ready;
+    }).then(verifyController).catch(() => {offlineStatus.textContent='Offline indisponível neste navegador';});
   } else {
     offlineStatus.textContent = 'Para uso offline, abra via HTTPS ou localhost.';
   }
