@@ -8,17 +8,45 @@ global.fetch = async file => {
   return {ok:true, arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
 };
 vm.runInThisContext(fs.readFileSync(path.join(root, 'vendor/pdf-lib.js'), 'utf8'));
+vm.runInThisContext(fs.readFileSync(path.join(root, 'js/date.js'), 'utf8'));
 vm.runInThisContext(fs.readFileSync(path.join(root, 'js/pdf.js'), 'utf8'));
 (async () => {
-  const data = {tipo:'musico', nome:'João da Silva', congregacao:'Jardim Exemplo', instrumento:'Clarinete em Si♭', anciao:'José Antônio da Silva', cooperador:'Paulo de Souza', regional:'Pedro dos Santos', local:'Marcos Pereira', data:'2026-12-17', localidade:'Congregação Exemplo'};
+  const data = {tipo:'musico', nome:'João da Silva', congregacao:'Jardim Exemplo', instrumento:'Clarinete em Si♭', anciao:'José Antônio da Silva', cooperador:'Paulo de Souza', regional:'Pedro dos Santos', local:'Marcos Pereira', data:'18/12/2026', localidade:'Congregação Exemplo'};
+  const issuedAt = new Date('2026-12-18T23:59:00-03:00');
   const context = {setTransform(){},clearRect(){},drawImage(){},fillText(){}};
-  assert.deepEqual(await AvaliacaoPDF.preview({width:1263,height:1786,getContext:()=>context},data),[]);
+  assert.deepEqual(await AvaliacaoPDF.preview({width:1263,height:1786,getContext:()=>context},data,'one',issuedAt),[]);
+  const drawn = [];
+  const canvas = {width:1263,height:1786,getContext:()=>({...context,fillText(text,x,y){assert.equal(this.fillStyle,'#000000');drawn.push([text,x,y]);}})};
+  await AvaliacaoPDF.preview(canvas,data,'two',issuedAt);
+  assert.equal(canvas.width,2526);
+  assert.equal(drawn.length,26);
+  assert.deepEqual(drawn.slice(0,13),drawn.slice(13));
+  assert.deepEqual(drawn.slice(0,4).map(entry=>entry[0]),['Rio de Janeiro','18','dezembro','2026']);
+  const regional = drawn.find(entry=>entry[0]===data.regional), local = drawn.find(entry=>entry[0]===data.local);
+  assert.ok(regional && local && regional[2]<local[2]);
+  assert.equal(drawn.some(entry=>/^(Regional|Local):/.test(entry[0])),false);
   for (const tipo of ['musico','organista']) {
-    const bytes = await AvaliacaoPDF.create({...data, tipo});
+    const bytes = await AvaliacaoPDF.create({...data, tipo},issuedAt);
     const doc = await PDFLib.PDFDocument.load(bytes);
     assert.equal(doc.getPageCount(), 1);
-    assert.ok(doc.getPage(0).getWidth() > doc.getPage(0).getHeight());
+    const page = doc.getPage(0);
+    assert.ok(Math.abs(page.getWidth()-841.89)<0.1);
+    assert.ok(Math.abs(page.getHeight()-595.276)<0.1);
+    // As duas operações desenham a mesma carta já preenchida (mesma XObject).
+    const contents = page.node.Contents();
+    const ref = contents.get(0);
+    const stream = doc.context.lookup(ref);
+    const operators = PDFLib.decodePDFRawStream(stream).decode();
+    const body = Buffer.from(operators).toString('ascii');
+    const matches = [...body.matchAll(/(\/[^\s]+) Do/g)];
+    assert.equal(matches.length,2);
+    const xobjects = page.node.Resources().lookup(PDFLib.PDFName.of('XObject'));
+    assert.equal(xobjects.get(PDFLib.PDFName.of(matches[0][1].slice(1))).toString(),xobjects.get(PDFLib.PDFName.of(matches[1][1].slice(1))).toString());
   }
+  await AvaliacaoPDF.create({...data,regional:''},issuedAt);
+  await AvaliacaoPDF.create({...data,local:''},issuedAt);
+  await assert.rejects(AvaliacaoPDF.create({...data,regional:'',local:''}),/pelo menos um encarregado/);
+  await assert.rejects(AvaliacaoPDF.create({...data,data:'31/02/2026'}),/data válida/);
   await assert.rejects(AvaliacaoPDF.create({...data,nome:''}),/nome completo/);
   await assert.rejects(AvaliacaoPDF.create({...data,regional:'W'.repeat(75)}),/longo demais/);
   console.log('OK: exportação dos dois modelos, prévia e validação de campos.');

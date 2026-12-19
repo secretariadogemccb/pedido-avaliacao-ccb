@@ -11,13 +11,14 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./vendor/pdf-lib.js"></script>
+  <script defer src="./js/date.js"></script>
   <script defer src="./js/pdf.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body>
   <main class="page">
     <header class="header">
-      <img class="logo" src="./assets/logo.png" alt="Cartas CCB" width="63" height="75">
+      <img class="logo" src="./assets/logo.png" alt="Congregação Cristã no Brasil" width="568" height="288">
       <h1>Pedido de Avaliação de<br>Músicos e Organistas</h1>
       <p class="subtitle">Congregação Cristã no Brasil</p>
     </header>
@@ -49,14 +50,22 @@
         <div class="fields">
           <div class="field"><label for="anciao">Ancião:</label><input id="anciao" name="anciao" type="text" maxlength="75" required autocapitalize="words"></div>
           <div class="field"><label for="cooperador">Cooperador Oficial:</label><input id="cooperador" name="cooperador" type="text" maxlength="75" required autocapitalize="words"></div>
-          <div class="field"><label for="regional">Encarregado Regional:</label><input id="regional" name="regional" type="text" maxlength="75" required autocapitalize="words"></div>
-          <div class="field"><label for="local">Encarregado Local:</label><input id="local" name="local" type="text" maxlength="75" required autocapitalize="words"></div>
+          <div class="field"><label for="regional">Encarregado Regional:</label><input id="regional" name="regional" type="text" maxlength="75" autocapitalize="words"></div>
+          <div class="field"><label for="local">Encarregado Local:</label><input id="local" name="local" type="text" maxlength="75" autocapitalize="words"></div>
+          <small class="date-help">Informe pelo menos um dos dois encarregados.</small>
         </div>
       </section>
       <section class="form-section" aria-labelledby="resultado-heading">
         <h2 id="resultado-heading">Resultado</h2>
         <div class="fields">
-          <div class="field date-field"><label for="data">Data:</label><input id="data" name="data" type="date" required min="1900-01-01" max="2199-12-31"></div>
+          <div class="field date-field">
+            <label for="data">Data do teste:</label>
+            <div class="date-row">
+              <input id="data" name="data" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" required autocomplete="off" spellcheck="false" aria-describedby="date-help">
+              <button id="today" type="button" class="today-button">Hoje</button>
+            </div>
+            <small id="date-help" class="date-help">Dia / mês / ano</small>
+          </div>
           <div class="field"><label for="localidade">Localidade do teste:</label><input id="localidade" name="localidade" type="text" maxlength="90" required autocapitalize="words"></div>
         </div>
       </section>
@@ -66,20 +75,33 @@
       </div>
       <section class="preview-section" aria-labelledby="preview-heading">
         <h2 id="preview-heading" class="preview-title">CONFIRA OS DADOS ABAIXO</h2>
-        <p class="preview-caption">Prévia de uma via. O PDF contém duas vias idênticas em uma folha A4 paisagem.</p>
+        <p class="preview-caption">Duas cartas idênticas em uma única folha A4 paisagem.</p>
+        <div class="preview-options" role="group" aria-label="Modo de visualização">
+          <button id="view-one" type="button" aria-pressed="true">Uma carta</button>
+          <button id="view-two" type="button" aria-pressed="false">Folha A4 · 2 cartas</button>
+        </div>
         <div class="paper">
           <canvas id="pdf-preview" width="1263" height="1786" aria-label="Prévia do pedido preenchido" role="img"></canvas>
         </div>
-        <p class="note preview-note">A data e o local do cabeçalho, assinaturas, avaliadores do resultado e aptidão ficam em branco para preenchimento manual.</p>
+        <p class="note preview-note">O cabeçalho é preenchido automaticamente com Rio de Janeiro e a data de emissão. Assinaturas, avaliadores do resultado e aptidão ficam em branco.</p>
         <p id="form-error" class="error" role="alert" hidden></p>
         <div class="actions">
           <button id="generate" type="submit" class="button generate">Gerar PDF</button>
           <button id="reset" type="button" class="button reset">Refazer</button>
         </div>
+        <div id="pdf-result" class="pdf-result" hidden>
+          <p role="status"><strong>PDF pronto:</strong> 1 folha A4 com 2 cartas preenchidas.</p>
+          <div class="pdf-links">
+            <a id="download-pdf" class="pdf-link" download>Baixar PDF</a>
+            <a id="open-pdf" class="pdf-link" target="_blank" rel="noopener">Abrir PDF</a>
+            <button id="share-pdf" type="button" class="pdf-link" hidden>Compartilhar</button>
+          </div>
+          <p class="download-help">Se o celular não baixar automaticamente, use Abrir PDF ou Compartilhar.</p>
+        </div>
         <p class="privacy">Os dados não são enviados a nenhum servidor. Use Refazer após concluir, especialmente em dispositivos compartilhados.</p>
       </section>
     </form>
-    <footer>Pedido de Avaliação · Cartas CCB</footer>
+    <footer>Pedido de Avaliação · Cartas CCB · v3.0.0</footer>
   </main>
   <dialog id="reset-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">Refazer o formulário?</h2>
